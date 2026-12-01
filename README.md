@@ -8,22 +8,96 @@ To write a program to implement the Decision Tree Classifier Model for Predictin
 2. Anaconda – Python 3.7 Installation / Jupyter notebook
 
 ## Algorithm
-1. 
-2. 
-3. 
-4. 
+1. Import the required Python libraries and load the Employee dataset.
+2.Separate the input features and target variable.
+3.Split the dataset into training and testing sets.
+4.Create and train the Decision Tree Classifier model.
+5.Predict employee churn and calculate the model accuracy.
+6.Visualize the decision tree using a tree plot.. 
 
 ## Program:
 ```
 /*
 Program to implement the Decision Tree Classifier Model for Predicting Employee Churn.
-Developed by: 
-RegisterNumber:  
+Developed by:V.Lakshita Rai
+RegisterNumber:  212225220054
 */
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+
+
+rng = np.random.default_rng(42)
+n = 500
+
+df = pd.DataFrame({
+    "satisfaction_level":        rng.uniform(0, 1, n).round(2),
+    "last_evaluation":           rng.uniform(0, 1, n).round(2),
+    "number_project":            rng.integers(2, 8, n),
+    "average_montly_hours":      rng.integers(120, 320, n),
+    "time_spend_company":        rng.integers(1, 11, n),
+    "Work_accident":             rng.integers(0, 2, n),
+    "promotion_last_5years":     rng.integers(0, 2, n),
+    "Departments ":              rng.choice(
+                                     ["sales", "technical", "support", "IT",
+                                      "hr", "accounting", "management",
+                                      "marketing", "product_mng", "RandD"], n),
+    "salary":                    rng.choice(["low", "medium", "high"], n),
+})
+
+
+logit = -3 + 4 * (1 - df["satisfaction_level"]) + 0.3 * (df["number_project"] - 5)
+df["left"] = (rng.uniform(0, 1, n) < 1 / (1 + np.exp(-logit))).astype(int)
+
+
+df.to_csv("Employee.csv", index=False)
+
+
+df.head()
+df.info()
+df.isnull().sum()
+
+df.rename(columns={'Departments ': 'Department'}, inplace=True)
+df = pd.get_dummies(df, columns=['Department', 'salary'], drop_first=True)
+df.head()
+
+X = df.drop('left', axis=1)
+y = df['left']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+dt_model = DecisionTreeClassifier(
+    criterion='gini',
+    max_depth=5,
+    random_state=42
+)
+dt_model.fit(X_train, y_train)
+
+y_pred = dt_model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+
+plt.figure(figsize=(20, 10))
+plot_tree(
+    dt_model,
+    feature_names=X.columns,
+    class_names=['Stayed', 'Left'],
+    filled=True
+)
+plt.show()
+
 ```
 
 ## Output:
-![decision tree classifier model](sam.png)
+<img width="1055" height="1021" alt="725342276-6bbfdc67-9aed-4b7a-bcff-69df5f4a79e2" src="https://github.com/user-attachments/assets/c417d2ce-3352-44bd-aa06-8cbbdc85f9bc" />
+
 
 
 ## Result:
